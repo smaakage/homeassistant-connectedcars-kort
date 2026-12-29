@@ -1,20 +1,28 @@
 {
   "domain": "connectedcars_io",
-  "name": "Connectedcars.io (Min Volkswagen)",
-  "categories": ["vehicles_transport.cars_evs"],
+  "name": "Connectedcars.io (Min Volkswagen) med turkort",
+  "categories": [
+    "vehicles_transport.cars_evs"
+  ],
   "codeowners": [
-    "@jnxxx"
+    "@smaakage"
   ],
   "config_flow": true,
-  "connectivity": ["cloud"],
-  "dependencies": ["http"],
-  "documentation": "https://github.com/jnxxx/homeassistant-connectedcars_io/",
+  "connectivity": [
+    "cloud"
+  ],
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/smaakage/homeassistant-connectedcars-kort",
   "homekit": {},
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/jnxxx/homeassistant-connectedcars_io/issues",
+  "issue_tracker": "https://github.com/smaakage/homeassistant-connectedcars-kort/issues",
   "requirements": [],
   "ssdp": [],
-  "version": "1.2.5",
+  "version": "2.0.0",
   "zeroconf": []
 }

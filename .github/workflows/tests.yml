@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          allow-prereleases: true
+      - name: Install
+        run: |
+          pip install pytest-homeassistant-custom-component
+          constraints=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
+          pip install "$(grep '^home-assistant-frontend==' "$constraints")"
+          python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
+      - run: python -m pytest -q
+      - name: Vendored MapLibre matches npm
+        run: |
+          npm pack --silent maplibre-gl@6.21.0
+          tar xzf maplibre-gl-6.21.0.tgz
+          for f in maplibre-gl.mjs maplibre-gl-worker.mjs maplibre-gl.css; do
+            cmp "package/dist/$f" "custom_components/connectedcars_io/frontend/vendor/$f"
+          done

@@ -1,6 +1,11 @@
 
 # Connectedcars.io (Min Volkswagen)
 
+> This is a modified version of [jnxxx/homeassistant-connectedcars_io](https://github.com/jnxxx/homeassistant-connectedcars_io)
+> (MIT). It replaces the trip map page, which was reachable without a login and loaded scripts from unpkg.com, with a
+> dashboard card. Sensors, entity ids and settings are unchanged. Install only one of the two; they share the domain
+> `connectedcars_io`.
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/custom-components/hacs)
 
 The `Connectedcars.io (Min Volkswagen)` component is a Home Assistant custom component for showing car information for Danish Volkswagens equipped with the hardware to send data to the mobile app "Min Volkswagen". 
@@ -102,16 +107,27 @@ response_variable: result
 
 Try it in Developer tools / Actions to see the response shape.
 
-## Trip map
-The integration serves an interactive map of recent trips at `/api/connectedcars_io/trips_map/<token>`, with each trip colour-coded and the detected driving events marked on the route (letter = type, colour = severity; hover for details). The URL is in the LastTrip sensor's `Map URL` attribute — the token is a random per-installation secret so the page can be embedded in a dashboard without HA authentication.
+## Trip map card
+
+The card `connectedcars-trip-map` draws every trip along the car's own GPS route, with one colour per car.
 
 ```yaml
-type: iframe
-url: /api/connectedcars_io/trips_map/<token>?days=7
-aspect_ratio: 75%
+type: custom:connectedcars-trip-map
+days: 3            # 1-90, default 3
+language: da       # da or en, default follows the user
+cars:              # optional, keyed by device_tracker
+  device_tracker.my_car_geolocation:
+    name: My car
+    color: "#4a9fe0"
 ```
 
-Query parameters: `days` (default 7), `from`/`to` (`YYYY-MM-DD`, a custom date range that overrides `days`), `limit` (default 8, max 200 — the 8 newest trips get distinct colours, older ones render gray), `legend` (`true`/`false` or `1`/`0`, default true — set to false for a clean map with just the routes), `vin` (with multiple cars). The page itself has preset buttons (7/30/90/365 days) and a custom from–to date picker; it shows the total km for the selected span. With `legend=false` the panel and its controls are left out entirely and the map fills the frame, which suits small dashboard cards.
+The integration loads the card by itself, so no dashboard resource is needed. Click a trip on the map or in the list to
+see its start, end and medium or hard driving events.
+
+- **No public page.** Trips are sent over Home Assistant's logged-in connection, and only to users who may see the car's
+  device tracker.
+- **No code from other hosts.** [MapLibre GL JS](https://maplibre.org) 6.21.0 is included, unmodified from npm.
+- **Map tiles** come from Home Assistant's own map proxy, which requires Home Assistant 2026.9 or newer.
 
 ### Base map
 The routes are drawn on the same base map Home Assistant's own map card uses. On 2026.9 and later that means MapLibre rendering the OpenStreetMap vector tiles the core `map_tiles` proxy serves, with Home Assistant's own light and dark styles, so the trip map and the built-in map look alike. CARTO is gone: it started stamping "API KEY REQUIRED" into tiles fetched without a key, which is what turned the map into a watermarked mess.
