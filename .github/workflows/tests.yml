@@ -21,7 +21,8 @@ jobs:
         run: |
           pip install pytest-homeassistant-custom-component
           constraints=$(python -c "import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / 'package_constraints.txt')")
-          pip install "$(grep '^home-assistant-frontend==' "$constraints")"
+          cp "$constraints" /tmp/constraints.txt
+          pip install -c /tmp/constraints.txt home-assistant-frontend habluetooth
           python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
       - run: python -m pytest -q
       - name: Vendored MapLibre matches npm
